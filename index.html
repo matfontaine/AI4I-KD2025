@@ -1,0 +1,2247 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>Overview KD - AI4I</title>
+
+		<link rel="stylesheet" href="css/reset.css">
+		<link rel="stylesheet" href="css/reveal.css">
+		<link rel="stylesheet" href="css/theme/AI4I.css">
+
+		<!-- Theme used for syntax highlighting of code -->
+		<link rel="stylesheet" href="lib/css/github.css">
+
+		<!-- Printing and PDF exports -->
+		<script>
+			var link = document.createElement( 'link' );
+			link.rel = 'stylesheet';
+			link.type = 'text/css';
+			link.href = window.location.search.match( /print-pdf/gi ) ? 'css/print/pdf.css' : 'css/print/paper.css';
+			document.getElementsByTagName( 'head' )[0].appendChild( link );
+		</script>
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+
+				<section class="cover" data-background="figures/background-blur.png"  data-state="no-title-footer no-progressbar has-dark-background">
+					<img src="css/theme/img/logoAI4I.png" id="logoAI4I" class="logo" alt="">
+					<h2 id='coverh2'>Overview of Knowledge Distillation Techniques</h2>
+					<h1  id='title_seminar'> AI4I Seminar</h1>
+					<h3><a href="https://matfontaine.github.io/AI4I-KD2025", id='github_url'>matfontaine.github.io/AI4I-KD2025</a></h3>
+					<p id='coverauthors'>
+						Mathieu FONTAINE<br />
+						mathieu.fontaine@telecom-paris.fr
+					</p>
+					<p id="date">
+					December, 11th
+					</p>
+					
+					<img src="css/theme/img/Partners.png" id="partners" class="logo" alt="">
+					<aside class="notes">
+						<ul><li>We will consider in this short tuto classic KD techniques</li>
+									<li>Most of them have application on Compression of AI models but not all of them (self KD are originally not designed for that)</li>
+								<li>I will first give a brief overview of how AI models are reduced in practie</li>
+						</ul>
+					</aside>
+				</section>
+
+				<!-- Outline of the presentation -->
+				<section class="cover" data-background="figures/background.png" data-state="no-title-footer no-progressbar has-dark-background">
+					<h2 id='coverh2'>I - Introduction</h2>
+
+				</section>
+								<section>
+				<h1>Model Reductions for AI models</h1>
+				Three general methodologies: <br>
+				<ul>
+					<!-- <li>Quantization <span style="font-size:9pt;">(reduce the precision)</span></li> -->
+					<!-- <li>Pruning <span style="font-size:9pt;">(remove some model parameters or weights)</span></li>
+					<li>Knowledge Distillation <span style="font-size:9pt;">(transfer "knowledge" from a large model (teacher)
+						 to a small one (student))</span></li> -->
+				</ul>
+				</section>
+				<section>
+				<h1>Model Reductions for AI models</h1>
+				Three general methodologies: <br>
+				<ul>
+					<li>Quantization <span style="font-size:9pt;">(reduce the precision)</span></li>
+					<!-- <li>Pruning <span style="font-size:9pt;">(remove some model parameters or weights)</span></li>
+					<li>Knowledge Distillation <span style="font-size:9pt;">(transfer "knowledge" from a large model (teacher)
+						 to a small one (student))</span></li> -->
+				</ul>
+				</section>
+				<section>
+				<h1>Model Reductions for AI models</h1>
+				Three general methodologies: <br>
+				<ul>
+					<li>Quantization <span style="font-size:9pt;">(reduce the precision)</span></li>
+					<li>Pruning <span style="font-size:9pt;">(remove some model parameters or weights)</span></li>
+					<!-- <li>Knowledge Distillation <span style="font-size:9pt;">(transfer "knowledge" from a large model (teacher)
+						 to a small one (student))</span></li> -->
+				</ul>
+				</section>
+				<section>
+				<h1>Model Reductions for AI models</h1>
+				Three general methodologies:
+				<ul>
+					<li>Quantization <span style="font-size:9pt;">(reduce the precision)</span></li>
+					<li>Pruning <span style="font-size:9pt;">(remove some model parameters or weights)</span></li>
+					<li>Knowledge Distillation <span style="font-size:9pt;">(transfer "knowledge" from a large model (teacher)
+						 to a small one (student))</span></li>
+				</ul>
+				</section>								
+				<section>
+				<h1>Quantization</h1>
+				<!-- Three general methodologies:
+				<ul>
+					<li>Quantization <span style="font-size:9pt;">(reduce the precision)</span></li>
+					<li style="opacity:20%;">Pruning <span style="font-size:9pt;">(remove some model parameters or weights)</span></li>
+					<li style="opacity:20%">Knowledge Distillation <span style="font-size:9pt;">(transfer "knowledge" from a large model (teacher)
+						 to a small one (student))</span></li>
+				</ul> -->
+				<div class="multiCol">
+					<div class="col">
+				<figure style="text-align:center;">
+				<img src="figures/images/quantization_illustration.png" width="100%">
+				<figcaption style="font-size:8pt;">Fig: Quantization illustration (taken from "A visual Guide to Quantization" by Maarten Grootendorst) </figcaption>
+			</figure>
+				<!-- <ul style="margin-top:2em;">
+					<li>high granularity to low ones <span style="font-size:9pt;">(e.g. $\texttt{F32}$ to $\texttt{I8}$)</span></li>
+				</ul> -->
+				</div>
+				<div class="col">
+					<ul>
+						<li style="color:green;">easy to do</li>
+						<li style="color:green;">Compatible with pruning</li>
+						<li style="color:green;">no need of teacher</li>
+						<li style="color:rgb(255, 0, 0);">can degrade the precision</li>
+						<li style="color:rgb(255, 0, 0);">sensitive to the weight distributions</li>
+						<li style="color:rgb(255, 0, 0);">Doesn't improve the generalization</li>
+					</ul>
+				</div>
+				</div>
+				<h2>Examples</h2>
+				<ul>
+					<li>$\texttt{[Han. 16]}$: cluster remaining weights (k-means), use shared centroids + fine-tuning, reducing 32-bit weights to ~5–8 bits with no degradation</li>
+					<li>$\texttt{[Tao. 22]}$: quantization scale adjusted in each DNN block by keeping "well-separated embeddings" </li>
+				</ul>
+				<div class="references">
+					<ul>
+						<li>Han S. et al, <em>Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding</em>, ICLR, 2016</li>
+						<li>Tao C. et al, <em>Compression of Generative Pre-trained Language Models via Quantization</em>, ACL, 2022</li>
+					</ul>
+				</div>
+
+					<aside class="notes">
+						<ul><li>The Quantization aims to transform for instance float 32 to int 8 bits without losing too much performances</li>
+									<li>compatible with pruning: prunning creates sparsity (reduce number of elements) the second reduce only the precision (number of bits per elements)</li>
+						</ul>
+					</aside>				
+				</section>
+
+
+
+				<section>
+					<h1>Pruning</h1>
+				<div class="multiCol">
+					<div class="col">
+				<figure style="text-align:center;">
+				<img src="figures/images/pruning_illustration.png" width="100%">
+				<figcaption style="font-size:8pt;">Fig: Type of Network Pruning (taken from $\texttt{[Che. 21]}$) </figcaption>
+			</figure>
+				<!-- <ul style="margin-top:2em;">
+					<li>high granularity to low ones <span style="font-size:9pt;">(e.g. $\texttt{F32}$ to $\texttt{I8}$)</span></li>
+				</ul> -->
+				</div>
+				<div class="col">
+					<ul>
+						<li style="color:green;">keep the architecture (unstructured case)</li>
+						<li style="color:green;">can reduce FLOPs and latency (structured case)</li>
+						<li style="color:green;">combination with induced sparsity (L1, Fisher Information)</li>
+						<li style="color:rgb(255, 0, 0);">too much pruning degrades severely</li>
+						<li style="color:rgb(255, 0, 0);">no speed up for unstructured</li>
+					</ul>
+				</div>
+				</div>
+				<h2>Examples</h2>
+				<ul>
+					<li>$\texttt{[Liu. 18]}$: prunes pretrained language models by selecting only task-relevant layers via dense connectivity and sparsity regularization</li>
+					<li>$\texttt{[Wes. 25]}$: keep neurons that transfer information to the next layer</li>
+				</ul>
+				<div class="references">
+					<ul>
+						<li>Chen L. et al, <em>Knowledge from the original network: restore a better pruned network with knowledge distillation</em>, CIS, 2021</li>
+						<li>Liu L. et al, <em>Efficient Contextualized Representation: Language Model Pruning for Sequence Labeling</em>, EMNLP, 2018</li>
+						<li>Westphal C. et al, <em>Mutual Information Preserving Neural Network Pruning</em>, arXiV, 2025</li>
+					</ul>
+				</div>
+				<aside class="notes">
+					<ul><li>For LIU: DenseNet style: each layer receive a concatenation of all previous layers</li>
+						<li>Thus, the pruning will not "break the chain"</li>
+						<li>It learns some weights which are task-dependent to tell if we keep a layer or not</li>
+						<li>Use Mutual Information criterion for pruning</li>
+					</ul>
+				</aside>
+				</section>
+
+				<section>
+					<h1>Knowledge Distillation (KD)</h1>
+				<div class="multiCol">
+					<div class="col">
+				<figure style="text-align:center;">
+				<img src="figures/images/KD_illustration.png" width="100%">
+				<figcaption style="font-size:8pt;">Fig: KD technique (taken from KD Theory tutorial) </figcaption>
+			</figure>
+				<!-- <ul style="margin-top:2em;">
+					<li>high granularity to low ones <span style="font-size:9pt;">(e.g. $\texttt{F32}$ to $\texttt{I8}$)</span></li>
+				</ul> -->
+				</div>
+				<div class="col">
+					<ul>
+						<li style="color:green;">strong compression</li>
+						<li style="color:green;">inference acceleration</li>
+						<li style="color:green;">improve robustness, generalization and cross-domain transfer</li>
+						<li style="color:rgb(255, 0, 0);">can be heavily time consuming</li>
+						<li style="color:rgb(255, 0, 0);">strong dependence of the teacher, data, methodology</li>
+					</ul>
+				</div>
+				</div>
+				<aside class="notes">
+					<ul><li></li>
+						<li>We will dive into various KD techniques to provide an overview of common and more advanced methods</li>
+						<li>It learns some weights which are task-dependent to tell if we keep a layer or not</li>
+						<li>Use Mutual Information criterion for pruning</li>
+					</ul>
+				</aside>
+
+				</section>
+				<section>
+					<h1>Outlines</h1>
+					<h2>II - Basics Knowledge Distillation Techniques</h2>
+					<h3>II.1 - Prediction matching <span style="font-size:9pt">$\texttt{(Cross-entropy, Decoupled KD, Wasserstein Distance)}$</span> </h3>
+					<h3>II.2 - Intermediate layer matching </h3>
+					<p></p>
+					<h2>III - Multi-Teacher Knowledge Distillation</h2>
+					<p></p>
+					<h2>IV - Conclusion</h2>
+				</section>
+			    <section class="cover" data-background="figures/background.png" data-state="no-title-footer no-progressbar has-dark-background">
+					<h2 id='coverh2'>II.0 - Basic KD : Overview & Notations</h2>
+
+				</section>
+				<section>
+					<h1>Context for classification (1/4)</h1>
+					<img src="figures/images/overview1.png" width="100%">
+				<aside class="notes">
+					<ul><li>Consider a neural network T that we will call a teacher</li>
+						<li>Let say we have C classes (for instance we have image and we want to say if it is a dog, cat etc.)</li>
+						<li>the classic end of such system whatever the backbone is a linear projection then a softmax to get sof labels</li>
+						<li>It is then compared to a one-hot vector or Hard labels which represent the ground-truth</li>
+						<li>A cross entropy is computed between the hard labels and soft label</li>
+					</ul>
+				</aside>					
+				</section>
+				<section>
+					<h1>Context for classification (2/4)</h1>
+					<img src="figures/images/overview2.png" width="100%">
+					<aside class="notes">
+					<ul><li>Originally, A student try to do the same task but with less parameters</li>
+						<li>The main question is now: how I can transfer "the knowledge" of the Teacher to the Student ?  There is two big classical families</li>
+					</ul>
+					</aside>					
+				</section>
+				<section>
+					<h1>Context for classification (3/4)</h1>
+					<img src="figures/images/overview3.png" width="100%">
+					<aside class="notes">
+					<ul><li>Either we add a loss (after freezing the teacher) known as a distillation loss on the prediction directly</li>
+					</ul>
+					</aside>										
+				</section>
+				<section>
+					<h1>Context for classification (4/4)</h1>
+					<img src="figures/images/overview4.png" width="100%">
+					<aside class="notes">
+					<ul><li>Or some losses on intermediate layer after identifying which are the most relevant ones etc.</li>
+					</ul>
+					</aside>						
+				</section>	
+
+			    <section class="cover" data-background="figures/background.png" data-state="no-title-footer no-progressbar has-dark-background">
+					<h2 id='coverh2'>II.1 - Prediction Matching in KD</h2>
+
+				</section>				
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>The Dark Knowledge ($\texttt{[Hin. 14]}$)</h2>
+					<ul>
+						<li>" A good model provide the good classification but <br> also non-zero probability of incorrect classes"</li>
+						<li>those "probability ratio" contains some <br> "similarity structure" <b>(aka. dark knowledge)</b></li>
+					</ul>
+					<!-- <div class="remarque">
+					Problem: in a classic softmax, those dark knowledge (logits) are ignored. We need to soft them more !
+					(softmax with temperature)
+					</div>
+					<p>
+										We transform the classic logits $\sigma(z)_i$ into $q_i = \sigma(z_i/T) = \frac{e^{z_i /T }}{\sum_j e^{z_j/T}}; T > 0$
+					</p>
+					The loss (still used nowadays) is then:
+					<center>
+					$$
+					\boxed{
+					\mathcal{L} = \alpha  CE(y, \sigma(z_\mathcal{S})) + T^2(1-\alpha) CE(q^\mathcal{T}, q^\mathcal{S})
+					}
+					$$
+					</center>
+					<ul>
+						<li>Hard loss: cross entropy with a one-hot label</li>
+						<li>Soft loss: cross entropy "between" $q^\mathcal{T}= \{q_i^\mathcal{T}\}_{i=1}^{C}$ and $q^\mathcal{S}= \{q_i^\mathcal{S}\}_{i=1}^{C}$</li>
+						<li>$T^2$ correct the gradient scale</li>
+					</ul>
+
+						<div class="references">
+						<ul>
+							<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+					</ul>
+						</div> -->
+
+					
+					<aside class="notes">
+						<ul><li>We will consider historical audio source separation technique</li>
+									<li>Example: a BMW has a small probability to be mistaken with a truck</li>
+									<li>but even less with a  carrot</li>
+								<li>similarity in the sense: which classes looks alike wrt. a model</li>
+								<li>this is the dark knowledge !</li>
+						</ul>
+					</aside>						
+				</section>
+
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>The Dark Knowledge ($\texttt{[Hin. 14]}$)</h2>
+					<ul>
+						<li>" A good model provide the good classification but <br> also non-zero probability of incorrect classes"</li>
+						<li>those "probability ratio" contains some <br> "similarity structure" <b>(aka. dark knowledge)</b></li>
+					</ul>
+					<div class="remarque">
+					Problem: in a classic softmax, those dark knowledge (logits) are ignored. We need to soft them more !
+					(softmax with temperature)
+					</div>
+					<!-- <p>
+										We transform the classic logits $\sigma(z)_i$ into $q_i = \sigma(z_i/T) = \frac{e^{z_i /T }}{\sum_j e^{z_j/T}}; T > 0$
+					</p>
+					The loss is then:
+					<center>
+					$$
+					\boxed{
+					\mathcal{L} = \alpha  CE(y, \sigma(z_\mathcal{S})) + T^2(1-\alpha) CE(q^\mathcal{T}, q^\mathcal{S})
+					}
+					$$
+					</center>
+					<ul>
+						<li>Hard loss: cross entropy with a one-hot label</li>
+						<li>Soft loss: cross entropy "between" $q^\mathcal{T}= \{q_i^\mathcal{T}\}_{i=1}^{C}$ and $q^\mathcal{S}= \{q_i^\mathcal{S}\}_{i=1}^{C}$</li>
+						<li>$T^2$ correct the gradient scale</li>
+					</ul> -->
+
+						<div class="references">
+						<ul>
+							<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+					</ul>
+						</div>
+
+					
+					<aside class="notes">
+						<ul><li>We will consider historical audio source separation technique</li>
+									<li>Example: a BMW has a small probability to be mistaken with a truck</li>
+									<li>but even less with a  carrot</li>
+								<li>similarity in the sense: which classes looks alike wrt. a model</li>
+								<li>this is the dark knowledge !</li>
+						</ul>
+					</aside>						
+				</section>
+
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>The Dark Knowledge ($\texttt{[Hin. 14]}$)</h2>
+					<ul>
+						<li>" A good model provide the good classification but <br> also non-zero probability of incorrect classes"</li>
+						<li>those "probability ratio" contains some <br> "similarity structure" <b>(aka. dark knowledge)</b></li>
+					</ul>
+					<div class="remarque">
+					Problem: in a classic softmax, those dark knowledge (logits) are ignored. We need to soft them more !
+					(softmax with temperature)
+					</div>
+					<p>
+										We transform the classic logits $\sigma(z)_i$ into $q_i = \sigma(z_i/T) = \frac{e^{z_i /T }}{\sum_j e^{z_j/T}}; T > 0$
+					</p>
+					The loss is then:
+					<center>
+					$$
+					\boxed{
+					\mathcal{L} = \alpha  CE(y, \sigma(z_\mathcal{S})) + T^2(1-\alpha) CE(q^\mathcal{T}, q^\mathcal{S})
+					}
+					$$
+					</center>
+					<ul>
+						<li>Hard loss: cross entropy with a one-hot label</li>
+						<li>Soft loss: cross entropy "between" $q^\mathcal{T}= \{q_i^\mathcal{T}\}_{i=1}^{C}$ and $q^\mathcal{S}= \{q_i^\mathcal{S}\}_{i=1}^{C}$</li>
+						<li>$T^2$ correct the gradient scale</li>
+					</ul>
+
+						<div class="references">
+						<ul>
+							<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+					</ul>
+						</div>
+
+					
+					<aside class="notes">
+						<ul><li>We will consider historical audio source separation technique</li>
+									<li>Example: a BMW has a small probability to be mistaken with a truck</li>
+									<li>but even less with a  carrot</li>
+								<li>similarity in the sense: which classes looks alike wrt. a model</li>
+								<li>this is the dark knowledge !</li>
+						</ul>
+					</aside>						
+				</section>
+
+
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>The Dark Knowledge: interesting results</h2>
+					<ul>
+						<li>Matching the $L_2$ norms between logits is the KD with $T \to \infty$</li>
+						<li>when $T\in [1, 10]$, the KD ignore the negative logits </li>
+					</ul>
+					<!-- <h2>The Dark Knowledge: results summary</h2>
+					<ul>
+						<li>Teacher on MNIST: 67 errors</li>
+						<li>Student without regularation: 146 errors</li>
+						<li>with $T=20$: 74 errors</li>
+					</ul>
+					<p>
+					Impressive results on "unseen classes": </p>
+					<ul>
+						<li>all "3" are removed from the transfert set to the student</li>
+						<li>The student (even without seen a "3") get $98.6\%$ of precision</li>
+					</ul> 
+					<div class="affirmation">
+					It shows the "existence" of such "dark knowledge"
+					</div>
+					
+					<div class="references">
+						<ul>
+							<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+					</ul>
+						</div> -->
+
+					<aside class="notes">
+						<ul><li>We will consider historical audio source separation technique</li>
+									<li>Example: a BMW has a small probability to be mistaken with a truck</li>
+									<li>but even less with a  carrot</li>
+								<li>similarity in the sense: which classes looks alike wrt. a model</li>
+								<li>this is the dark knowledge !</li>
+						</ul>
+					</aside>						
+				</section>				
+
+
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>The Dark Knowledge: interesting results</h2>
+					<ul>
+						<li>Matching the $L_2$ norms between logits is the KD with $T \to \infty$</li>
+						<li>when $T\in [1, 10]$, the KD ignore the negative logits </li>
+					</ul>
+					<h2>The Dark Knowledge: results summary</h2>
+					<ul>
+						<li>Teacher on MNIST: 67 errors</li>
+						<li>Student without regularation: 146 errors</li>
+						<li>with $T=20$: 74 errors</li>
+					</ul>
+					<p>
+					<!-- Impressive results on "unseen classes": </p>
+					<ul>
+						<li>all "3" are removed from the transfert set to the student</li>
+						<li>The student (even without seen a "3") get $98.6\%$ of precision</li>
+					</ul> 
+					<div class="affirmation">
+					It shows the "existence" of such "dark knowledge"
+					</div>
+					
+					<div class="references">
+						<ul>
+							<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+					</ul>
+						</div>						 -->
+				</section>	
+
+
+
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>The Dark Knowledge: interesting results</h2>
+					<ul>
+						<li>Matching the $L_2$ norms between logits is the KD with $T \to \infty$</li>
+						<li>when $T\in [1, 10]$, the KD ignore the negative logits </li>
+					</ul>
+					<h2>The Dark Knowledge: results summary</h2>
+					<ul>
+						<li>Teacher on MNIST: 67 errors</li>
+						<li>Student without regularation: 146 errors</li>
+						<li>with $T=20$: 74 errors</li>
+					</ul>
+					<p>
+					Impressive results on "unseen classes": </p>
+					<ul>
+						<li>all "3" are removed from the transfert set to the student</li>
+						<li>The student (even without seen a "3") get $98.6\%$ of precision</li>
+					</ul> 
+					<div class="affirmation">
+					It shows the "existence" of such "dark knowledge"
+					</div>
+					
+					<div class="references">
+						<ul>
+							<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+					</ul>
+						</div>
+
+					<aside class="notes">
+						<ul><li>We will consider historical audio source separation technique</li>
+									<li>Example: a BMW has a small probability to be mistaken with a truck</li>
+									<li>but even less with a  carrot</li>
+								<li>similarity in the sense: which classes looks alike wrt. a model</li>
+								<li>this is the dark knowledge !</li>
+						</ul>
+					</aside>						
+				</section>	
+
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>replacing the KL-divergence: motivations</h2>
+					<ul>
+
+						<li>$CE(q^{\mathcal{T}}, q^{\mathcal{S}})$: we compute the CE between distrib. <br> $q^{\mathcal{T}} \sim p^{\mathcal{T}}$.
+					 and $q^{\mathcal{S}} \sim p^{\mathcal{S}}$ </li>
+					 <li>the KL divergence: $KL(p \mid \mid q) = CE(p,q) + H(p)$ </li>
+					 <li>$\arg\min_q KL = \arg\min_q CE$</li>
+					</ul>
+					
+					<p>We thus rewrite "rigourousely" the classic prediction matching loss as:</p>
+					<center>
+					$$
+					\boxed{
+					\mathcal{L} = \alpha  CE(1_{y_c=1}, p^{\mathcal{S}}) + T^2(1-\alpha) KL(p^\mathcal{T} \mid \mid p^\mathcal{S})
+					}
+					$$
+					</center>
+					<p>
+					<!-- <div class="remarque">
+					Can we choose other function than the classic KL and if yes, why ? 
+					</div> -->
+					</p>						
+				</section>
+				<section>
+					<h1>Prediction matching</h1>
+					<img src="figures/images/overview3.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>replacing the KL-divergence: motivations</h2>
+					<ul>
+
+						<li>$CE(q^{\mathcal{T}}, q^{\mathcal{S}})$: we compute the CE between distrib. <br> $q^{\mathcal{T}} \sim p^{\mathcal{T}}$.
+					 and $q^{\mathcal{S}} \sim p^{\mathcal{S}}$ </li>
+					 <li>the KL divergence: $KL(p \mid \mid q) = CE(p,q) + H(p)$ </li>
+					 <li>$\arg\min_q KL = \arg\min_q CE$</li>
+					</ul>
+					
+					<p>We thus rewrite "rigourousely" the classic prediction matching loss as:</p>
+					<center>
+					$$
+					\boxed{
+					\mathcal{L} = \alpha  CE(1_{y_c=1}, p^{\mathcal{S}}) + T^2(1-\alpha) KL(p^\mathcal{T} \mid \mid p^\mathcal{S})
+					}
+					$$
+					</center>
+					<p>
+					<div class="remarque">
+					Can we choose other function than the classic KL and if yes, why ? 
+					</div>
+					</p>
+					
+					<aside class="notes">
+						<ul><li>Let see first how we can rewrite it</li>
+						</ul>
+					</aside>						
+				</section>
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Decoupled Knowledge Distillation $\texttt{[Zha. 22]}$</h2>
+					The previous KL function can be rewritten as: <p></p>
+					<center>
+					$$
+					\boxed{
+					KL(p^\mathcal{T} \mid \mid p^{\mathcal{S}}) = \underbrace{KL(b^\mathcal{T} \mid \mid b^{\mathcal{S}})}_{TCKD} + (1-p_{c}^\mathcal{T}) \underbrace{KL(\hat{p}^{\mathcal{T}} \mid \mid \hat{p}^{\mathcal{S}})}_{NCKD}
+					}
+					$$
+					</center><p></p>
+					<ul>
+						<li>TCKD/NCKD: Target Class KD; Non target Class KD</li>
+						<li>$p_{c}^\mathcal{T}$: Softmax for the $c^{th}-$class of the Teacher</li>
+						<li>$b = [p_c, \sum_{j \neq c}p_c]$: binary problem "target vs. others"</li>
+						<li>$\hat{p}_c = \frac{p_c}{ \sum_{j \neq c}p_c}$: normalized distributions between "non-targets"</li>
+					</ul>
+
+					
+					<!-- <div class="remarque" style="margin-top:0.5em;">
+						What is the problem with it ? 
+					</div> -->
+
+					<div class="references">
+						<ul>
+							<li>Zhao B. et al., <em>Decoupled Knowledge Distillation</em>, CVPR, 2022</li>
+					</ul>
+						</div>
+									<aside class="notes">
+						<ul><li>The classic KD  is then a "forced mix" between a transfer of the "difficulty level" of the sample (TCKD) and some "dark knowledge" (NCKD)
+							</li>
+						</ul>
+					</aside>		
+				</section>	
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Decoupled Knowledge Distillation $\texttt{[Zha. 22]}$</h2>
+					The previous KL function can be rewritten as: <p></p>
+					<center>
+					$$
+					\boxed{
+					KL(p^\mathcal{T} \mid \mid p^{\mathcal{S}}) = \underbrace{KL(b^\mathcal{T} \mid \mid b^{\mathcal{S}})}_{TCKD} + (1-p_{c}^\mathcal{T}) \underbrace{KL(\hat{p}^{\mathcal{T}} \mid \mid \hat{p}^{\mathcal{S}})}_{NCKD}
+					}
+					$$
+					</center><p></p>
+					<ul>
+						<li>TCKD/NCKD: Target Class KD; Non target Class KD</li>
+						<li>$p_{c}^\mathcal{T}$: Softmax for the $c^{th}-$class of the Teacher</li>
+						<li>$b = [p_c, \sum_{j \neq c}p_c]$: binary problem "target vs. others"</li>
+						<li>$\hat{p}_c = \frac{p_c}{ \sum_{j \neq c}p_c}$: normalized distributions between "non-targets"</li>
+					</ul>
+
+					
+					<div class="remarque" style="margin-top:0.5em;">
+						What is the problem with it ? 
+					</div>
+
+					<div class="references">
+						<ul>
+							<li>Zhao B. et al., <em>Decoupled Knowledge Distillation</em>, CVPR, 2022</li>
+					</ul>
+						</div>
+									<aside class="notes">
+						<ul><li>The classic KD  is then a "forced mix" between a transfer of the "difficulty level" of the sample (TCKD) and some "dark knowledge" (NCKD)
+							</li>
+						</ul>
+					</aside>		
+				</section>					
+				
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Decoupled Knowledge Distillation $\texttt{[Zha. 22]}$</h2>
+					<h3>DKD loss formulation</h3>
+					<ul>
+						<li>In the previous equation, the weight in front of the NCKD is $1-p_{c}^{\mathcal{T}}$</li>
+						<li>The paper shows that good prediction provide a more valuable NCKD</li>
+						<li>Simple solution: introduce two free parameters $(\alpha,\beta)$: <p></p>
+					<center>
+							$$
+					\boxed{
+					DKD = \alpha KL(b^\mathcal{T} \mid \mid b^{\mathcal{S}})+ \beta KL(\hat{p}^{\mathcal{T}} \mid \mid \hat{p}^{\mathcal{S}})
+					}
+					$$
+					</center>
+						</li>
+					</ul>
+					<div class="references">
+						<ul>
+							<li>Zhao B. et al., <em>Decoupled Knowledge Distillation</em>, CVPR, 2022</li>
+					</ul>
+						</div>
+						<aside class="notes">
+						<ul><li>if the teacher give a good prediction the dark knowledge is not provided
+							</li>
+						</ul>
+					</aside>
+				</section>	
+				<section>
+									<h1>Prediction matching</h1>
+					<h2>Decoupled Knowledge Distillation $\texttt{[Zha. 22]}$</h2>
+					<h3>Take home message on results</h3>	
+					                    <ul>
+						<li>NCKD alone can be better than the classic KD </li>
+						<li>TCKD: only useful on hard sample/ hard datasets</li>
+						<li>Even better than feature distillation !</li>
+					</ul>
+					<div class="multiCol">
+					<div class="col">
+					<img src="figures/images/Figure_DKD1.png" width="100%">
+					</div>
+					<div class="col">
+					<img src="figures/images/Figure_DKD2.png" width="60%">
+					</div>
+				</div>
+					<div class="references">
+						<ul>
+							<li>Zhao B. et al., <em>Decoupled Knowledge Distillation</em>, CVPR, 2022</li>
+					</ul>
+						</div>
+				</section>	
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<ul>
+						<li>KL-divergence: no cross comparison (only $p_i^\mathcal{T}$ and $p_i^{\mathcal{S}}$ are compared)</li>
+					</ul><p></p>
+					<!-- We are looking for an optimal transport $q_{ij}$ such that:
+					<ul>
+						<li>the mass from the class $i$ on the teacher is transported through the class $j$ of a student</li>
+						<li>$\sum_{j} q_{ij} = p_i^{\mathcal{T}}, \quad \quad \sum_{i} q_{ij} = p_j^{\mathcal{S}}, q_{ij} \geq 0 \quad (1)$</li>
+						<li>The discrete WD is formulated as an entropy regularized linear programming: 
+							$$
+							D_{\text{WD}}(p^\mathcal{T}, p^\mathcal{S}) = \min_{q_{ij}} \sum_{i,j}c_{ij}q_{ij} + \eta q_{ij}\log{q_{ij}}; \qquad s.t.~(1)
+							$$
+							$ \quad \rightarrow c_{ij}$: cost to move one "probability unity" from class $i$ to class $j$
+							$\\ \quad \rightarrow \eta$: Sinkhorn regularization
+							
+						</li>
+					</ul>
+									<div class="remarque">
+					How to compute $c_{ij} ?$
+					</div> -->
+				
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+					</ul>
+						</div>					
+				</section>
+
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<ul>
+						<li>KL-divergence: no cross comparison (only $p_i^\mathcal{T}$ and $p_i^{\mathcal{S}}$ are compared)</li>
+					</ul><p></p>
+					We are looking for an optimal transport $q_{ij}$ such that:
+					<ul>
+						<li>the mass from the class $i$ on the teacher is transported through the class $j$ of a student</li>
+						<li>$\sum_{j} q_{ij} = p_i^{\mathcal{T}}, \quad \quad \sum_{i} q_{ij} = p_j^{\mathcal{S}}, q_{ij} \geq 0 \quad (1)$</li>
+						<!-- <li>The discrete WD is formulated as an entropy regularized linear programming: 
+							$$
+							D_{\text{WD}}(p^\mathcal{T}, p^\mathcal{S}) = \min_{q_{ij}} \sum_{i,j}c_{ij}q_{ij} + \eta q_{ij}\log{q_{ij}}; \qquad s.t.~(1)
+							$$
+							$ \quad \rightarrow c_{ij}$: cost to move one "probability unity" from class $i$ to class $j$
+							$\\ \quad \rightarrow \eta$: Sinkhorn regularization
+							
+						</li> -->
+					</ul>
+									<!-- <div class="remarque">
+					How to compute $c_{ij} ?$
+					</div> -->
+				
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+					</ul>
+						</div>					
+				</section>
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<ul>
+						<li>KL-divergence: no cross comparison (only $p_i^\mathcal{T}$ and $p_i^{\mathcal{S}}$ are compared)</li>
+					</ul><p></p>
+					We are looking for an optimal transport $q_{ij}$ such that:
+					<ul>
+						<li>the mass from the class $i$ on the teacher is transported through the class $j$ of a student</li>
+						<li>$\sum_{j} q_{ij} = p_i^{\mathcal{T}}, \quad \quad \sum_{i} q_{ij} = p_j^{\mathcal{S}}, q_{ij} \geq 0 \quad (1)$</li>
+						<li>The discrete WD is formulated as an entropy regularized linear programming: 
+							<center>$$
+							D_{\text{WD}}(p^\mathcal{T}, p^\mathcal{S}) = \min_{q_{ij}} \sum_{i,j}c_{ij}q_{ij} + \eta q_{ij}\log{q_{ij}}; \qquad s.t.~(1)
+							$$
+							$ \quad \rightarrow c_{ij}$: cost to move one "probability unity" from class $i$ to class $j$
+							$\\ \quad \rightarrow \eta$: Sinkhorn regularization
+							</center>
+						</li>
+					</ul>
+									<!-- <div class="remarque">
+					How to compute $c_{ij} ?$
+					</div> -->
+				
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+					</ul>
+						</div>					
+				</section>
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<ul>
+						<li>KL-divergence: no cross comparison (only $p_i^\mathcal{T}$ and $p_i^{\mathcal{S}}$ are compared)</li>
+					</ul><p></p>
+					We are looking for an optimal transport $q_{ij}$ such that:
+					<ul>
+						<li>the mass from the class $i$ on the teacher is transported through the class $j$ of a student</li>
+						<li>$\sum_{j} q_{ij} = p_i^{\mathcal{T}}, \quad \quad \sum_{i} q_{ij} = p_j^{\mathcal{S}}, q_{ij} \geq 0 \quad (1)$</li>
+						<li>The discrete WD is formulated as an entropy regularized linear programming: 
+							<center>$$
+							D_{\text{WD}}(p^\mathcal{T}, p^\mathcal{S}) = \min_{q_{ij}} \sum_{i,j}c_{ij}q_{ij} + \eta q_{ij}\log{q_{ij}}; \qquad s.t.~(1)
+							$$
+							$ \quad \rightarrow c_{ij}$: cost to move one "probability unity" from class $i$ to class $j$
+							$\\ \quad \rightarrow \eta$: Sinkhorn regularization
+							</center>
+						</li>
+					</ul>
+									<div class="remarque">
+					How to compute $c_{ij} ?$
+					</div>
+				
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+					</ul>
+						</div>					
+				</section>
+				
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					Let $f_{u}^{(i)} \in \mathbb{R}^d$ be the feature representation at a chosen layer of the teacher network (usually penultimate layer) 
+					for the sample $u$ belonging to class $i$. We then define:
+					<ul>
+						<li>$C_i = [f_{1}^{(i)}, \dots, f_{n_i}^{(i)}] \in \mathbb{R}^{d \times n_i}$</li>
+						<li><b>Goal</b>:  propose a way to measure the interrelations (IRs) among the categories $C_i$</li>
+						<li>The Centered Kernel Alignment (CKA, $\texttt{[Cor. 12]}$) is used:
+							<center>$$
+							\boxed{
+							IR(C_i, C_j) = CKA(C_i, C_j) = \frac{\Vert C_i^\top C_j\Vert_F^{2}}{\Vert C_i^\top C_i\Vert_F^{2}\Vert C_j^\top C_j\Vert_F^{2}}}
+							$$</center>
+
+
+						</li>
+
+					<li>Thus, the $c_{ij}$ are obtained as follow: $
+							\boxed{
+							c_{ij} = 1-\exp(-\kappa(1-IR(C_i, C_j)))
+							}
+							$
+							
+					</li>
+					<li>close class $\implies IR(C_i, C_j) \approx 1; c_{ij} \approx 0$ (move some probability is cheap)</li>
+					</ul>	
+					 <div class="affirmation" style="margin-top:0.5em;">
+						The geometry of the teacher features is imposed. The Wasserstein distance transport the student probability wrt. such geometry
+					 </div>
+
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+							<li>Cortes C. et al., <em>Algorithms for learning kernels based on centered alignment</em>, JMLR, 2012</li>							
+					</ul>
+						</div>					
+				</section>
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					Let $f_{u}^{(i)} \in \mathbb{R}^d$ be the feature representation at a chosen layer of the teacher network (usually penultimate layer) 
+					for the sample $u$ belonging to class $i$. We then define:
+					<ul>
+						<li>$C_i = [f_{1}^{(i)}, \dots, f_{n_i}^{(i)}] \in \mathbb{R}^{d \times n_i}$</li>
+						<!-- <li><b>Goal</b>:  propose a way to measure the interrelations (IRs) among the categories $C_i$</li>
+						<li>The Centered Kernel Alignment (CKA, $\texttt{[Cor. 12]}$) is used:
+							<center>$$
+							\boxed{
+							IR(C_i, C_j) = CKA(C_i, C_j) = \frac{\Vert C_i^\top C_j\Vert_F^{2}}{\Vert C_i^\top C_i\Vert_F^{2}\Vert C_j^\top C_j\Vert_F^{2}}}
+							$$</center>
+
+
+						</li>
+
+					<li>Thus, the $c_{ij}$ are obtained as follow: $
+							\boxed{
+							c_{ij} = 1-\exp(-\kappa(1-IR(C_i, C_j)))
+							}
+							$
+							
+					</li>
+					<li>close class $\implies IR(C_i, C_j) \approx 1; c_{ij} \approx 0$ (move some probability is cheap)</li> -->
+					</ul>	
+					 <!-- <div class="affirmation" style="margin-top:0.5em;">
+						The geometry of the teacher features is imposed. The Wasserstein distance transport the student probability wrt. such geometry
+					 </div> -->
+
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+							<li>Cortes C. et al., <em>Algorithms for learning kernels based on centered alignment</em>, JMLR, 2012</li>							
+					</ul>
+						</div>					
+				</section>				
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					Let $f_{u}^{(i)} \in \mathbb{R}^d$ be the feature representation at a chosen layer of the teacher network (usually penultimate layer) 
+					for the sample $u$ belonging to class $i$. We then define:
+					<ul>
+						<li>$C_i = [f_{1}^{(i)}, \dots, f_{n_i}^{(i)}] \in \mathbb{R}^{d \times n_i}$</li>
+						<li><b>Goal</b>:  propose a way to measure the interrelations (IRs) among the categories $C_i$</li>
+						<li>The Centered Kernel Alignment (CKA, $\texttt{[Cor. 12]}$) is used:
+							<center>$$
+							\boxed{
+							IR(C_i, C_j) = CKA(C_i, C_j) = \frac{\Vert C_i^\top C_j\Vert_F^{2}}{\Vert C_i^\top C_i\Vert_F^{2}\Vert C_j^\top C_j\Vert_F^{2}}}
+							$$</center>
+
+
+						</li>
+
+					<!-- <li>Thus, the $c_{ij}$ are obtained as follow: $
+							\boxed{
+							c_{ij} = 1-\exp(-\kappa(1-IR(C_i, C_j)))
+							}
+							$
+							
+					</li>
+					<li>close class $\implies IR(C_i, C_j) \approx 1; c_{ij} \approx 0$ (move some probability is cheap)</li> -->
+					</ul>	
+					 <!-- <div class="affirmation" style="margin-top:0.5em;">
+						The geometry of the teacher features is imposed. The Wasserstein distance transport the student probability wrt. such geometry
+					 </div> -->
+
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+							<li>Cortes C. et al., <em>Algorithms for learning kernels based on centered alignment</em>, JMLR, 2012</li>							
+					</ul>
+						</div>					
+				</section>	
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					Let $f_{u}^{(i)} \in \mathbb{R}^d$ be the feature representation at a chosen layer of the teacher network (usually penultimate layer) 
+					for the sample $u$ belonging to class $i$. We then define:
+					<ul>
+						<li>$C_i = [f_{1}^{(i)}, \dots, f_{n_i}^{(i)}] \in \mathbb{R}^{d \times n_i}$</li>
+						<li><b>Goal</b>:  propose a way to measure the interrelations (IRs) among the categories $C_i$</li>
+						<li>The Centered Kernel Alignment (CKA, $\texttt{[Cor. 12]}$) is used:
+							<center>$$
+							\boxed{
+							IR(C_i, C_j) = CKA(C_i, C_j) = \frac{\Vert C_i^\top C_j\Vert_F^{2}}{\Vert C_i^\top C_i\Vert_F^{2}\Vert C_j^\top C_j\Vert_F^{2}}}
+							$$</center>
+
+
+						</li>
+
+					<li>Thus, the $c_{ij}$ are obtained as follow: $
+							\boxed{
+							c_{ij} = 1-\exp(-\kappa(1-IR(C_i, C_j)))
+							}
+							$
+							
+					</li>
+					<li>close class $\implies IR(C_i, C_j) \approx 1; c_{ij} \approx 0$ (move some probability is cheap)</li>
+					</ul>	
+					 <!-- <div class="affirmation" style="margin-top:0.5em;">
+						The geometry of the teacher features is imposed. The Wasserstein distance transport the student probability wrt. such geometry
+					 </div> -->
+
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+							<li>Cortes C. et al., <em>Algorithms for learning kernels based on centered alignment</em>, JMLR, 2012</li>							
+					</ul>
+						</div>					
+				</section>					
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					Let $f_{u}^{(i)} \in \mathbb{R}^d$ be the feature representation at a chosen layer of the teacher network (usually penultimate layer) 
+					for the sample $u$ belonging to class $i$. We then define:
+					<ul>
+						<li>$C_i = [f_{1}^{(i)}, \dots, f_{n_i}^{(i)}] \in \mathbb{R}^{d \times n_i}$</li>
+						<li><b>Goal</b>:  propose a way to measure the interrelations (IRs) among the categories $C_i$</li>
+						<li>The Centered Kernel Alignment (CKA, $\texttt{[Cor. 12]}$) is used:
+							<center>$$
+							\boxed{
+							IR(C_i, C_j) = CKA(C_i, C_j) = \frac{\Vert C_i^\top C_j\Vert_F^{2}}{\Vert C_i^\top C_i\Vert_F^{2}\Vert C_j^\top C_j\Vert_F^{2}}}
+							$$</center>
+
+
+						</li>
+
+					<li>Thus, the $c_{ij}$ are obtained as follow: $
+							\boxed{
+							c_{ij} = 1-\exp(-\kappa(1-IR(C_i, C_j)))
+							}
+							$
+							
+					</li>
+					<li>close class $\implies IR(C_i, C_j) \approx 1; c_{ij} \approx 0$ (move some probability is cheap)</li>
+					</ul>	
+
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>
+							<li>Cortes C. et al., <em>Algorithms for learning kernels based on centered alignment</em>, JMLR, 2012</li>							
+					</ul>
+						</div>
+										<aside class="notes">
+						<ul><li>						The geometry of the teacher features is imposed. The Wasserstein distance transport the student probability wrt. such geometry
+
+						</ul>
+					</aside>							
+				</section>					
+
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<ul>
+						<li>Let $p_t$ denote the probability of the target class and $p_{\backslash t}$ the non-target classes</li>
+						<li>The total loss $\mathcal{L}_{WKD-L}$ is:
+							<center>
+								$$
+								\mathcal{L}_{WKD-L} = -\lambda p_t^{\mathcal{T}}\log(p_t^{\mathcal{S}}) + (1-\lambda)D_{WD}(p_{\backslash t}^\mathcal{T}, p_{\backslash t}^\mathcal{S}) 
+								$$
+							</center>
+						</li>
+					</ul>
+					
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>						
+					</ul>
+						</div>					
+				</section>
+				<section>
+					<h1>Prediction matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<h3>Results</h3>
+					<ul>
+						<li>1st/2nd/3rd line in left table: classic KD / DKD / SelfKD</li>
+					</ul>
+					<img src="figures/images/results_WKD.png" width="100%">
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>						
+					</ul>
+						</div>					
+				</section>					
+			<!-- <section>
+				<h1>Prediction matching</h1>
+				<h2>Other KD prediction losses (in a nutshell)</h2>
+				<ul>
+					<li>For ranking: RankDistill $\texttt{[Red. 21]}$ </li>
+					<li>For sequences: f-Distill $\texttt{[Wen. 23]}$</li>
+				</ul>
+			</section> -->
+
+			    <section class="cover" data-background="figures/background.png" data-state="no-title-footer no-progressbar has-dark-background">
+					<h2 id='coverh2'>II.2 - Layer Matching in KD</h2>
+
+				</section>
+				<section>
+					<h1>Layer matching</h1>
+					<img src="figures/images/overview4.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>FitNets: deeper but thinner Student $\texttt{[Ro. 15]}$</h2>
+					
+					<ul>
+						<li>Let's consider a Teacher with 5 wide CNN layer (+FC) <br> and a Student with 7 thin CNNs layer (+FC)</li>
+						<li>We take one teacher layer called the <b>hint layer</b><br> denoted by $f_\mathcal{T}$ with weights $W^{\mathcal{T}}$</li>
+						<li>We take one student layer called the <b>guided layer</b> denoted by $f_\mathcal{S}$ with weights $W^{\mathcal{S}}$</li>
+					</ul>
+
+					 <div class="remarque" style="margin-top:0.5em;">
+						Goal: Distillate $f_\mathcal{T}$ into $f_\mathcal{S}$
+					</div>					
+					<p><b>Problem:</b> they do not have the same size</p>
+					
+					</ul>
+					<div class="references">
+						<ul>
+							<li>Romero A. et al., <em>FitNets: Hints for Thin Deep Nets</em>, ICLR, 2015</li>						
+					</ul>
+						</div>					
+				</section>
+					
+				
+				<section>
+					<h1>Layer matching</h1>
+					<img src="figures/images/overview4.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>FitNets: deeper but thinner Student $\texttt{[Ro. 15]}$</h2>
+					<p><b>Solution:</b> Use a regressor $r$  to align both layers <br> and get $r(f_\mathcal{S}) \approx f_\mathcal{T}$</p>
+					<ul>
+						<li>For CNN, it can be a Conv 1x1</li>
+						<li>for MLP, it can be a linear projection</li>
+						<li>We then first optimize:
+							<center>
+							$$
+							W^{\mathcal{S}}_{\star} = \arg\min \frac{1}{2}\Vert  f_\mathcal{T} - r(f_\mathcal{S}) \Vert^2_2
+							$$
+							</center>
+						</li>
+						<li>The Students weights $W^{\mathcal{S}}$ are then initilized with $W^{\mathcal{S}}_{\star}$.</li>
+						<li>We finally compute:
+							$$
+							W^{\mathcal{S}}_{\star} = \arg\min \mathcal{L}_{KD}(W^{\mathcal{S}})
+							$$
+
+						</li>
+					<div class="references">
+						<ul>
+							<li>Romero A. et al., <em>FitNets: Hints for Thin Deep Nets</em>, ICLR, 2015</li>						
+					</ul>
+						</div>											
+				</section>
+
+				<section>
+					<h1>Layer matching</h1>
+					<img src="figures/images/overview4.png" width="30%" style="position:absolute; right:12px; top:2em:">
+					<h2>FitNets: deeper but thinner Student $\texttt{[Ro. 15]}$</h2>
+					<h3>Results</h3>
+					<ul>
+						<li>Teacher: 9M parameters: 90.18% of acc on CIFAR-10</li>
+						<li>Student: 2.5M paramters: 91.61% of acc on CIFAR-10</li>
+					</ul>
+					<div class="references">
+						<ul>
+							<li>Romero A. et al., <em>FitNets: Hints for Thin Deep Nets</em>, ICLR, 2015</li>						
+					</ul>
+						</div>											
+				</section>
+
+				<section>
+					<h1>Layer matching</h1>
+					<h2>KD of Attention Map $\texttt{[Zag. 17]}$</h2>
+					<ul>
+						<li>A CNN produce in general a tensor $A \in \mathbb{R}^{C \times H \times W}$</li>
+						<li>Spatial attention function  $F:\mathbb{R}^{C\times H \times W} \to \mathbb{R}^{H\times W}$</li>
+						<li> E.g. $F^p_{sum}(A) = \sum_{c=1}^C |A_c|^p$ or $F^p_{max}(A)(h,w) = \sum_{c=1}^C |A_{c,h,w}|^p$</li>
+					</ul>
+					<p></p>
+										 <!-- <div class="remarque" style="margin-top:0.5em;">
+						Goal: Use attention map $F(.)$ to distillate some knowledge
+					</div>	 -->
+		
+					<div class="references">
+						<ul>
+							<li>Zagoruyko A. et al., <em>Paying More Attention to Attention: 
+								Improving the Performance of Convolutional Neural Networks via Attention Transfer</em>, ICLR, 2017</li>						
+					</ul>
+						</div>											
+				</section>				
+
+				<section>
+					<h1>Layer matching</h1>
+					<h2>KD of Attention Map $\texttt{[Zag. 17]}$</h2>
+					<ul>
+						<li>A CNN produce in general a tensor $A \in \mathbb{R}^{C \times H \times W}$</li>
+						<li>Spatial attention function  $F:\mathbb{R}^{C\times H \times W} \to \mathbb{R}^{H\times W}$</li>
+						<li> E.g. $F^p_{sum}(A) = \sum_{c=1}^C |A_c|^p$ or $F^p_{max}(A)(h,w) = \sum_{c=1}^C |A_{c,h,w}|^p$</li>
+					</ul>
+					<p></p>
+										 <div class="remarque" style="margin-top:0.5em;">
+						Goal: Use attention map $F(.)$ to distillate some knowledge
+					</div>	
+		
+					<div class="references">
+						<ul>
+							<li>Zagoruyko A. et al., <em>Paying More Attention to Attention: 
+								Improving the Performance of Convolutional Neural Networks via Attention Transfer</em>, ICLR, 2017</li>						
+					</ul>
+						</div>											
+				</section>					
+
+				<section>
+					<h1>Layer matching</h1>
+					<h2>KD of Attention Map $\texttt{[Zag. 17]}$</h2>
+					<ul>
+						<li>$A^{\mathcal{T}}_{j}, A^{\mathcal{S}}_{j}$: teacher and student output at the layer j</li>
+						<li>$Q^{\mathcal{T}}_j = \mathrm{vec}(F(A^{\mathcal{T}}_{j})); Q^{\mathcal{S}}_j = \mathrm{vec}(F(A^{\mathcal{S}}_{j}))$</li>
+					</ul>
+					<br>
+					Then the following Attention transfert loss $\mathcal{L}_{AT}$ is designed:
+					<center>$$
+							\boxed{
+							\mathcal{L}_{AT} = \mathcal{L}_{KD}^{Pred} + \frac{\beta}{2}\sum_{j \in I} \left\Vert \frac{Q^{\mathcal{T}}_j}{\Vert Q^{\mathcal{T}}_j \Vert_2} -  \frac{Q^{\mathcal{S}}_j}{\Vert Q^{\mathcal{S}}_j \Vert_2}\right\Vert_p
+							}
+							$$
+</center>
+												 <div class="remarque" style="margin-top:0.5em;">
+						Where apply the AT ?
+					</div>	
+					<p></p>
+					<ul>
+						<li>in practice (e.g. for ResNet), take the last bloc of each group</li>
+						<li>If the Attention map does not match, just do bilinear interpolation</li>
+					</ul>
+					<div class="references">
+						<ul>
+							<li>Zagoruyko A. et al., <em>Paying More Attention to Attention: 
+								Improving the Performance of Convolutional Neural Networks via Attention Transfer</em>, ICLR, 2017</li>						
+					</ul>
+						</div>											
+				</section>	
+				<section>
+					<h1>Layer matching</h1>
+					<h2> Contrastive KD $\texttt{[Tia. 20]}$</h2>
+					We take the feature at the penultimate layer:
+					<ul>
+						<li>$T=f^{\mathcal{T}}(x); \quad S=f^{\mathcal{S}}(x)$</li>
+						<li>Contrastive: Positive $(T_i, S_i) (\rightarrow$ same input); $(T_i, S_j)$ and negative sampling </li>
+						<li>$S_i$ close of $T_i$ and far from $T_j$</li>
+					</ul>
+					<center>
+					<img src="figures/images/Contrastive_KD.png" width="60%">
+					</center>
+					<div class="references">
+						<ul>
+							<li>Tian Y. et al., <em>Contrastive Representation Distillation</em>, ICLR, 2020</li>						
+					</ul>
+						</div>		
+				</section>		
+
+				<section>
+					<h1>Layer matching</h1>
+					<h2> Contrastive KD $\texttt{[Tia. 20]}$</h2>
+
+						 <div class="remarque" style="margin-top:0.5em;">
+						<b>Goal:</b> Maximize the mutual information $I(T,S)$ between teacher and student features
+					</div>
+					<p></p>
+					
+					<ul>
+						<li>It was shown that $I(T,S) \geq \log(N) + L_{\mathrm{critic}}(h)$ where</li>
+						<li>$L_{\mathrm{critic}}(h) = \mathbb{E}_{(T,S) \sim pos} [\log h (T_i, S_i)] + N \mathbb{E}_{(T,S) \sim pos} [\log h (T_i, S_i)]$ </li>
+						<li>It designs the following constrative loss with $h(T,S) = \sigma(\frac{g_{\mathcal{T}}(T)^\top g_{\mathcal{S}}(S)}{\tau})$:
+							<center>
+							$$
+							\boxed{
+							\mathcal{L}_{\mathrm{CRD}} = -\log h(T_i,S_i) - \sum_{j \neq i} \log(1- h(T_i, S_j))	
+							}
+							$$
+							</center>
+						</li>
+					</ul>
+					<p></p> The total loss is then $\mathcal{L} = \mathcal{L}_{CE} + \beta \mathcal{L}_{CRD}$ or $\mathcal{L}=\mathcal{L}_{CRD} + \mathcal{L}_{KD}$
+					<div class="references">
+						<ul>
+							<li>Tian Y. et al., <em>Contrastive Representation Distillation</em>, ICLR, 2020</li>						
+					</ul>
+						</div>		
+				</section>						
+
+				<section>
+					<h1>Layer matching</h1>
+					<h2> Contrastive KD $\texttt{[Tia. 20]}$</h2>
+
+					Some advantages:<br>
+					<ul>
+						<li>the features can have different size</li>
+						<li>Architecture can be different</li>
+						<li>It works with cross modality</li>
+						<li>It works with multiple teacher</li>
+					</ul>	
+					<div class="references">
+						<ul>
+							<li>Tian Y. et al., <em>Contrastive Representation Distillation</em>, ICLR, 2020</li>						
+					</ul>
+						</div>		
+				</section>					
+
+				<section>
+					<h1>Layer matching</h1>
+					<h2> Contrastive KD $\texttt{[Tia. 20]}$</h2>
+
+					Summarize of important results:<br>
+					<ul>
+						<li>AT and Fitnets: sometimes worse than student vanilla when architecture differs</li>
+						<li>CRD: always better than classic KD</li>
+						<li>the gap between teacher and student for ResNet34 to ResNet-18 is reduced of 1.42%</li>
+					</ul>	
+					<div class="references">
+						<ul>
+							<li>Tian Y. et al., <em>Contrastive Representation Distillation</em>, ICLR, 2020</li>						
+					</ul>
+						</div>		
+				</section>
+				<section>
+					<h1>Layer matching</h1>
+					<h2>Wasserstein distance (WD) for KD $\texttt{[Lv. 24]}$</h2>
+					<ul>
+						<li>Consider for a teacher layer a feature map $F \in \mathbb{R}^{H \times W \times C}$ reshaped in $F \in \mathbb{R}^{C \times M}$ where $M = H \times W$</li>
+						<li>Define $f_i \in \mathbb{R}^L$ the columns of $F$</li>
+						<li>we compute the mean $\mu$ and Covariance $\Sigma$ of such columns</li>
+						<li>We assume they follow a Gaussian distribution: the WD can be computed !</li>
+						<li>In practice $l^\mathcal{T}$ and $l^\mathcal{S}$ will not coincide: projection is used</li>
+
+						<li>We then compute $D_{WD}(\mathcal{N}_{\mathcal{T}}, \mathcal{N}_{\mathcal{S}})$ as:
+
+							$$
+							\boxed{
+							D_{WD}(\mathcal{N}_{\mathcal{T}}, \mathcal{N}_{\mathcal{S}}) = \Vert \mu_{\mathcal{T}} - \mu_{\mathcal{S}} \Vert_{2}^{2} + 
+							\underbrace{\mathrm{Tr}\left(\Sigma_{\mathcal{T}}+ \Sigma_{\mathcal{S}} - (\Sigma_{\mathcal{T}}^{1/2}\Sigma_{\mathcal{S}}\Sigma_{\mathcal{T}}^{1/2})^{1/2}\right)}_{\triangleq D_{\mathrm{cov}}(\Sigma_{\mathcal{T}}, \Sigma_{\mathcal{S}})} 
+
+							}
+							$$
+						</li>
+						<li>The total loss $\mathcal{L}_{WKD-L}$ is:
+							<center>
+								$$
+								\mathcal{L}_{WKD-L} = \gamma \Vert \mu_{\mathcal{T}} - \mu_{\mathcal{S}} \Vert_{2}^{2} + D_{\mathrm{cov}}(\Sigma_{\mathcal{T}}, \Sigma_{\mathcal{S}})
+								$$
+							</center>
+						</li>
+					</ul>
+					
+					<div class="references">
+						<ul>
+							<li>Lv J. et al., <em>Wasserstein Distance Rivals Kullback-Leibler Divergence for Knowledge Distillation</em>, NeurIPS, 2024</li>						
+					</ul>
+						</div>					
+				</section>
+				
+				<section>
+					<h1>Summarize of Layer Matching</h1>
+<table style="font-size: 0.75em; width:100%;">
+<thead>
+<tr>
+<th>Method</th>
+<th>Type</th>
+<th>Advantages</th>
+<th>Limitations</th>
+<th>GitHub</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td><strong>FitNets</strong> (ICLR 2015)</td>
+<td>Direct feature matching</td>
+<td>
+- Simple and intuitive <br>
+- Works when spatial sizes match
+</td>
+<td>
+- Requires spatial alignment <br>
+- Not suited for heterogeneous architectures
+</td>
+<td>
+<a href="https://github.com/adri-romsor/FitNets">github.com/adri-romsor/FitNets</a>
+</td>
+</tr>
+
+<tr>
+<td><strong>Attention Transfer (AT)</strong> (ICLR 2017)</td>
+<td>Attention map matching</td>
+<td>
+- Robust to channel mismatch <br>
+- Very stable and lightweight <br>
+- Works well with ResNet groups
+</td>
+<td>
+- Depends on spatial resolution <br>
+- Mostly limited to CNNs <br>
+- Captures local but not global relations
+</td>
+<td>
+<a href="https://github.com/szagoruyko/attention-transfer">github.com/szagoruyko/attention-transfer</a>
+</td>
+</tr>
+
+<tr>
+<td><strong>CRD</strong> (ICLR 2020)</td>
+<td>Contrastive feature distillation</td>
+<td>
+- Works across different architectures <br>
+- Transfers structural info
+</td>
+<td>
+- Needs many negatives <br>
+- Memory bank overhead <br>
+- Sensitive to batch size <br>
+</td>
+<td>
+<a href="https://github.com/HobbitLong/RepDistiller">github.com/HobbitLong/RepDistiller</a>
+</td>
+</tr>
+
+<tr>
+<td><strong>WKD-F</strong> (NeurIPS 2024)</td>
+<td>Wasserstein feature distribution matching</td>
+<td>
+- Transfers distributions, not points <br>
+- Geometrically correct <br>
+</td>
+<td>
+- Covariance cost (O(d²)) <br>
+- Heavier than AT/FitNets
+</td>
+<td>
+<a href="https://github.com/JiamingLv/WKD">github.com/JiamingLv/WKD</a>
+</td>
+</tr>
+
+</tbody>
+</table>
+</section>
+
+<section>
+	<h1>Summarize of Prediction Matching</h1>
+
+<table style="font-size: 0.75em; width:100%;">
+<thead>
+<tr>
+<th>Method</th>
+<th>Type</th>
+<th>Advantages</th>
+<th>Limitations</th>
+<th>GitHub</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td><strong>Knowledge Distillation (KD)</strong> (NIPS 2014)</td>
+<td>Logit/predictive matching</td>
+<td>
+- Simple and robust <br>
+- Low computational cost <br>
+- Architecture independent
+</td>
+<td>
+- Ignores internal representation structure <br>
+- Weak when teacher >> student <br>
+- KL/CE factorisation limits expressivity
+</td>
+<td>
+<a href="https://github.com/peterliht/knowledge-distillation-pytorch">github.com/peterliht/knowledge-distillation-pytorch</a>
+</td>
+</tr>
+
+<tr>
+<td><strong>Decoupled KD (DKD)</strong> (CVPR 2022)</td>
+<td>Decoupled hard/soft loss</td>
+<td>
+- Removes interference CE vs KD <br>
+- More stable than classical KD <br>
+- Plug-and-play improvement <br>
+- Excellent for classification
+</td>
+<td>
+- Still limited to logits only <br>
+- Does not improve representation quality <br>
+- Less useful when spatial structure matters
+</td>
+<td>
+<a href="https://github.com/megvii-research/mdistiller">github.com/megvii-research/mdistiller</a>
+</td>
+</tr>
+
+</tbody>
+</table>
+</section>
+
+<section>
+	<h1>Compression rate vs. Performance</h1>
+<table style="font-size:0.72em; width:100%; text-align:center;">
+<thead>
+<tr>
+<th>Method</th>
+<th>Dataset</th>
+<th>Teacher Params</th>
+<th>Student Params</th>
+<th>Compression<br>Rate</th>
+<th>Teacher Perf</th>
+<th>Student Perf</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td><strong>FitNets (2015)</strong></td>
+<td>CIFAR-10</td>
+<td>~9.0M</td>
+<td>~2.5M</td>
+<td>0.28×</td>
+<td>90.18%</td>
+<td>91.61%</td>
+<td><strong>+1.43 pts</strong></td>
+</tr>
+
+<tr>
+<td><strong>Attention Transfer (2017)</strong></td>
+<td>ImageNet</td>
+<td>ResNet-34: 21.8M</td>
+<td>ResNet-18: 11.7M</td>
+<td>0.54×</td>
+<td>73.31%</td>
+<td>70.69%</td>
+<td><strong>−2.62 pts</strong></td>
+</tr>
+
+<tr>
+<td><strong>CRD (2020)</strong></td>
+<td>ImageNet</td>
+<td>ResNet-34: 21.8M</td>
+<td>ResNet-18: 11.7M</td>
+<td>0.54×</td>
+<td>73.31%</td>
+<td>71.17%</td>
+<td><strong>−2.14 pts</strong></td>
+</tr>
+
+<tr>
+<td><strong>WKD-F (2024)</strong><br>(R34 → R18)</td>
+<td>ImageNet</td>
+<td>ResNet-34: 21.8M</td>
+<td>ResNet-18: 11.7M</td>
+<td>0.54×</td>
+<td>73.31%</td>
+<td>72.50% / 72.76%</td>
+<td><strong>−0.81 / −0.55 pts</strong></td>
+</tr>
+
+<tr>
+<td><strong>WKD-F (2024)</strong><br>(R50 → MobV1)</td>
+<td>ImageNet</td>
+<td>ResNet-50: 25.6M</td>
+<td>MobileNetV1: 4.2M</td>
+<td>0.16×</td>
+<td>≈76%–77% *</td>
+<td>≈74%–75% *</td>
+<td><strong>≈ −1–2 pts *</strong></td>
+</tr>
+
+<tr>
+<td><strong>KD – Hinton (2014)</strong></td>
+<td>MNIST</td>
+<td>MLP 1200–1200: ~4.3M</td>
+<td>MLP 800–800: ~2.8M</td>
+<td>0.66×</td>
+<td>≈99.33%</td>
+<td>≈99.26%</td>
+<td><strong>≈ −0.07 pt</strong></td>
+</tr>
+
+<tr>
+<td><strong>DKD (2022)</strong></td>
+<td>ImageNet</td>
+<td>ResNet-34: 21.8M</td>
+<td>ResNet-18: 11.7M</td>
+<td>0.54×</td>
+<td>73.31%</td>
+<td>71.70%</td>
+<td><strong>−1.61 pts</strong></td>
+</tr>
+
+</tbody>
+</table>
+
+
+</section>
+
+<section class="cover" data-background="figures/background.png" data-state="no-title-footer no-progressbar has-dark-background">
+	<h2 id='coverh2'>III - Multi Teacher KD</h2>
+
+</section>
+<section>
+	<h1>Three types of multi-teacher KD</h1>
+<!-- <img src="figures/images/fusion_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;"> -->
+	 <!-- <img src="figures/images/mutual_KD.png" 
+     style="margin-left:1em; width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <center>
+	 <img src="figures/images/self_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;"">
+</center> -->
+	</section>
+<section>
+<h1>Three types of multi-teacher KD</h1>	
+<img src="figures/images/fusion_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <!-- <img src="figures/images/mutual_KD.png" 
+     style="margin-left:1em; width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <center>
+	 <img src="figures/images/self_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;"">
+</center> -->
+	</section>
+
+<section>
+<h1>Three types of multi-teacher KD</h1>	
+<img src="figures/images/fusion_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <img src="figures/images/mutual_KD.png" 
+     style="margin-left:1em; width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <!-- <center>
+	 <img src="figures/images/self_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;"">
+</center> -->
+	</section>
+	
+<section>
+<h1>Three types of multi-teacher KD</h1>
+<img src="figures/images/fusion_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <img src="figures/images/mutual_KD.png" 
+     style="margin-left:1em; width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <center>
+	 <img src="figures/images/self_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;"">
+</center>
+	</section>	
+
+<section>
+<h1>Three types of multi-teacher KD</h1>
+<img src="figures/images/fusion_KD.png" 
+     style="width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <img src="figures/images/mutual_KD.png" 
+     style=" opacity:10%; margin-left:1em; width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;">
+	 <center>
+	 <img src="figures/images/self_KD.png" 
+     style="opacity:10%; width:450px; height:250px; object-fit:cover; object-position:center; border:2px solid black;"">
+</center>
+	</section>	
+
+	<section>
+		<h1>Ensemble Based-KD $\texttt{[Liu. 21]}$</h1>
+		<h2>Notations</h2>
+		<ul>
+			<li>Consider teachers $\mathcal{T}_1, \dots, \mathcal{T}_M$ and a student $\mathcal{S}$</li>
+			<li>for an input $x_i$ (with label $y_i$) we note from the $m^{\text{th}}$ Teacher $\tilde{y}_{m,i} \in \mathbb{R}^{C}$</li>
+			<li>$u_m$ denote the feature map of the m Teacher</li>
+			<li>$\tilde{y}_{S,i}, v_l$: soft-target and intermediate feature map of the Student</li>
+
+		</ul>
+
+	<div class="references">
+		<ul>
+			<li>Liu Y. et al., <em>Adaptive Multi-Teacher Multi-level Knowledge Distillation</em>, Neurocomputing Springer, 2021</li>						
+	</ul>
+		</div>			
+	</section>
+
+	
+	<section>
+		<h1>Ensemble Based-KD $\texttt{[Liu. 21]}$</h1>
+		<h2>Teacher's importance weight</h2>
+		<ul>
+			<li>$\theta_m \in \mathbb{R}^d$: embedding of teacher $m$</li>
+			<li>Extract from the student an image embedding $\delta_i = MaxPooling(B_i)\in \mathbb{R}^D$</li>
+			<li>$B_i$ feature map of the Student's last conv block; $\nu$ is learned </li>			
+			<li>Compute $\gamma_{m,i} = \nu^{\top}(\theta_m \odot \delta_i)$</li>
+			<li>Normalized weight for each Teacher $w_{m,i}$</li>
+		</ul>
+	    <br>A <b>soft-target multi-teacher</b> is then used for distillation:
+		<center><br>
+		$\boxed{
+			\tilde{y}_{\mathcal{T}, i} = \sum_{m=1}^{M}w_{m,i}\tilde{y}_{m,i}
+
+		}$</center>
+	<div class="references">
+		<ul>
+			<li>Liu Y. et al., <em>Adaptive Multi-Teacher Multi-level Knowledge Distillation</em>, Neurocomputing Springer, 2021</li>						
+	</ul>
+		</div>			
+	</section>	
+	
+	<section>
+		<h1>Ensemble Based-KD $\texttt{[Liu. 21]}$</h1>		
+		<h2>Losses</h2>
+		<ul>
+		The total loss is composed of $3$ losses:
+		<li>Standard KD: $L_{KD} = \sum_{i} CE(y_i, y_{S,i}) + \lambda \sum_i D_{KL}(\tilde{y}_{\mathcal{T},i} \mid \mid \tilde{y}_{\mathcal{S},i})$</li>
+		<li>Structural KD: $L_{\mathrm{Angle}} = \sum_{i,j,k} 
+			H(\Delta(\tilde{y}_{\mathcal{T},i},\tilde{y}_{\mathcal{T},j},\tilde{y}_{\mathcal{T},k}),
+			\Delta(\tilde{y}_{\mathcal{S},i},\tilde{y}_{\mathcal{S},j},\tilde{y}_{\mathcal{S},k})
+			)$
+			$\\\rightarrow \Delta(\tilde{y}_{\mathcal{S},i},\tilde{y}_{\mathcal{S},j},\tilde{y}_{\mathcal{S},k}) =
+			 \left<\frac{\tilde{y}_{\mathcal{S},i} - \tilde{y}_{\mathcal{S},j}}{\Vert \tilde{y}_{\mathcal{S},i} - \tilde{y}_{\mathcal{S},i}\Vert_2},
+			  \frac{\tilde{y}_{\mathcal{S},k} - \tilde{y}_{\mathcal{S},j}}{\Vert \tilde{y}_{\mathcal{S},k} - \tilde{y}_{\mathcal{S},j}\Vert_2} \right> 
+			  ~ (\texttt{angle btw. 3 points})$ 
+			 $\\ \rightarrow H:$ Huber loss (robust to outliers)
+		</li>
+		<li>Multi-group Hint Loss:
+			$L_{\mathrm{HT}} = \sum_{m=1}^{M} \sum_{l \in f(m)} \Vert u_m - F_m(v_l)\Vert_2^2$
+			$\\ \rightarrow u_m:$ feature map of the teacher $m$
+			$\\ \rightarrow v_l:$ feature map of the student
+			$\\ \rightarrow F_m:$ network to align the dimension 
+			$\\ \rightarrow f_m:$ student layer supervised by the teacher $m$
+
+		</li>
+
+		The final Loss is then:
+				<center>
+		$\boxed{
+			L = L_{KD} + \alpha L_{\mathrm{Angle}} + \beta L_{\mathrm{HT}}
+
+		}$</center>
+
+		</ul>
+	<div class="references">
+		<ul>
+			<li>Liu Y. et al., <em>Adaptive Multi-Teacher Multi-level Knowledge Distillation</em>, Neurcomputing Springer, 2021</li>						
+	</ul>
+		</div>		
+	</section>
+
+	<section>
+		<h1>Ensemble Based-KD $\texttt{[Liu. 21]}$</h1>		
+		<h2>Results</h2>
+
+		<img src="figures/images/result_MKD_1.png" width="60%">
+		<img src="figures/images/result_MKD_2.png" width="30%">
+
+		<ul>
+			<li>Results decent wrt. the compression rate</li>
+			<li>Others methods degrade more </li>
+		</ul>
+	<div class="references">
+		<ul>
+			<li>Liu Y. et al., <em>Adaptive Multi-Teacher Multi-level Knowledge Distillation</em>, Neurcomputing Springer, 2021</li>						
+	</ul>
+		</div>		
+	</section>	
+
+	<section>
+		<h1>Summary of Multi-Teacher KD</h1>
+		<table style="font-size: 0.75em; width:100%;">
+<thead>
+<tr>
+<th>Category</th>
+<th>Key Papers</th>
+<th>Description</th>
+<th>GitHub</th>
+</tr>
+</thead>
+<tbody>
+
+<!-- ENSEMBLE-BASED KD -->
+<tr>
+<td><strong>Ensemble-Based KD</strong></td>
+<td>
+$\texttt{[Hin.14]}$<br>
+$\texttt{[Zha.19]}$
+</td>
+<td>
+Multiple teachers produce logits or soft targets.  
+A fused distribution (mean or weighted) supervises the student.  
+Reduces teacher variance.
+</td>
+<td>
+<a href="https://github.com/peterliht/knowledge-distillation-pytorch">KD</a><br>
+<a href="https://github.com/allenai/snapshot-distillation">Snapshot Distillation</a>
+</td>
+</tr>
+
+<!-- MUTUAL KD -->
+<tr>
+<td><strong>Mutual KD</strong></td>
+<td>
+$\texttt{[Zha.18]}$<br>
+</td>
+<td>
+Models act simultaneously as teachers and students.  
+Each model learns from peer predictions via KL terms.  
+No pre-trained teacher required.
+</td>
+<td>
+<a href="https://github.com/chxy95/Deep-Mutual-Learning">DML</a>
+</td>
+</tr>
+
+<!-- SELF / TEMPORAL KD -->
+<tr>
+<td><strong>Self / Temporal KD</strong></td>
+<td>
+$\texttt{[Gri.20]}$<br>
+$\texttt{[Car.21]}$<br>
+$\texttt{[Xie.20]}$
+</td>
+<td>
+Teacher = EMA of the student.  
+Student learns from a slowly updated teacher.  
+Strong stability and generalization gains, widely used in SSL and modern KD.
+</td>
+<td>
+<a href="https://github.com/deepmind/deepmind-research/tree/master/byol">BYOL</a><br>
+<a href="https://github.com/facebookresearch/dino">DINO</a><br>
+<a href="https://github.com/google-research/noisystudent">Noisy Student</a>
+</td>
+</tr>
+
+</tbody>
+</table>
+
+		<div class="references">
+		<ul>
+			<li>Hinton G. et al., <em>Distilling the Knowledge in a Neural Network</em>, NIPS, 2014</li>
+			<li>ZHang Y. et al. <em>Snapshot Distillation</em>, CVPR, 2019</li>
+			<li>Zhang. T et al., <em>Deep Mutual Learning</em>, CVPR, 2018</li>
+			<li>Grill J.-B., et al., <em>Bootstrap Your Own Latent (BYOL)</em>, NeurIPS, 2020</li>
+			<li>Caron M., et al. <em>Emerging Properties of Self-Supervised Vision Transformers (DINO)</em>, ICLR, 2021</li>
+			<li>Q. Xie et al., <em>Self-Training With Noisy Student Improves ImageNet Classification</em>, CVPR, 2020</li>						
+	</ul>
+		</div>	
+
+	</section>
+<section>
+	<h1>Conclusion</h1>
+	<ul>
+		<li>Knowledge Distillation: a world between machine learning, deep learning architecture 
+			and mathematics
+		</li>
+		<li>Optimal Transport seems promising for the KD
+		$\\ \quad \rightarrow$ OT in Self-KD
+		$\\ \quad \rightarrow$ Multiple-Teacher OT
+
+		</li>
+		<li>
+			A wide range of paper on usecases
+		</li>
+		<li>Also exists for LLMs, ranking, time series etc.</li>
+		
+	</ul>
+</section>
+<section>
+	<div class="affirmation" style="margin-top:10em;">
+		Thank you for your attention !
+	</div>
+</section>
+
+				<section class="cover" data-background="figures/background-blur.png"  data-state="no-title-footer no-progressbar has-dark-background">
+					<img src="css/theme/img/logoAI4I.png" id="logoAI4I" class="logo" alt="">
+					<h2 id='coverh2'>Constrative Knowledge Distillation for Lightweight Personalized Speech Enhancement</h2>
+					<h1  id='title_seminar'> AI4I Seminar</h1>
+					<h3><a href="https://matfontaine.github.io/AI4I-KD2025", id='github_url'>matfontaine.github.io/AI4I-KD2025</a></h3>
+					<p id='coverauthors'>
+						Mathieu FONTAINE<br />
+						mathieu.fontaine@telecom-paris.fr
+					</p>
+					<p id="date">
+					December, 11th
+					</p>
+					
+					<img src="css/theme/img/Partners.png" id="partners" class="logo" alt="">
+					<aside class="notes">
+						<ul><li>We will consider historical audio source separation technique</li>
+									<li>e.g. no deep learning extensions or nonnegative matrix factorization</li>
+								<li>the Handbook for that course is available on the moodle (PAM/Audio_source_separation)</li>
+						</ul>
+					</aside>
+				</section>
+				<section>
+					<h1>Speech Enhancement</h1>
+					<figure>
+					<img src="figures/images/PSE/slide1.png" style="margin-top:7em;">
+				</figure>
+				<aside class="notes">
+					<ul>
+						<li>the goal of speech enhancement is to improve the perceptual quality of a given speech corrupted by non-desired noise</li>
+					</ul>
+				</aside>
+				</section>
+				<section>
+					<h1>Personalized Speech Enhancement (PSE) (1/2)</h1>
+					<figure>
+						<img src="figures/images/PSE/slide2.png"  style="margin-top:0em;">
+					</figure>
+					<aside class="notes">
+						<ul>
+							<li>The personnalized SE is close but we have a specific target speaker in a noisy environment</li>
+							<li>the noise is splitted into non speech noise (or babble max) and interfering voice</li>
+							<li>we assume that except of the target voice exists</li>
+							<li>globally those data is used and embedded (using e.g. i-vector, x-vectors, ECAPA-TDNN)</li>
+							<li>And feed into the algorithm</li>
+						</ul>
+					</aside>
+				</section>
+
+				<section>
+					<h1>Personalized Speech Enhancement (PSE) (2/2)</h1>
+					<h2>Goals</h2>
+					<ul>
+						<li>Extract an embedding of the user’s voice</li>
+						<li>Use this embedding to extract the voice in a noisy content</li>
+					</ul>
+					<h2>Noise environment</h2>
+					<ul>
+						<li>Non vocal-noise <b>and</b> interfering voice(s)</li>
+					</ul>
+					<h2>Build a PSE model: two strategies</h2>
+					<ul>
+						<li><b>Adapt</b> an existing SE framework $\texttt{[Gir. 21, Esk. 21]}$</li>
+						<li><b>Create</b> a framework for PSE from scratch that is:
+							<br>$\quad \rightarrow$ strong but heavy $\texttt{[Ju 23]}$
+							<br>$\quad \rightarrow$ weaker but lighter
+							$$ $\texttt{[Wan. 20, Tha. 22]}$</li>
+					</ul>
+
+					<div class="references" style="margin-top:0em;">
+						<ul>
+							<li>R. Giri et al. (2021). <em>Personalized percepnet:
+								 Real-time, low-complexity target voice separation and enhancement</em>, INTERSPEECH.</li>
+								<li>S. Eskimez et al. (2022). <em>Personalized speech enhancement: New models and comprehensive evaluation</em>, ICASSP.</li>	
+								<li>Y. Ju et al. (2023). <em>TEA-PSE 3.0: Tencent-Ethereal-Audio-Lab Personalized Speech Enhancement System</em>, ICASSP.</li>
+									
+							<li>Q. Wang et al. (2020). <em>Streaming targeted voice separation for on-device speech recognition</em>, INTERSPEECH.</li>
+							<li>M. Thakker et al. (2022). <em>Fast real-time personalized speech enhancement: End-to-end enhancement network (e3net) and knowledge distillation</em>, INTERSPEECH.</li>
+
+						</ul>
+					</div>
+					<aside class="notes">
+						<ul>
+							<li>There is two main strategies</li>
+							<li>Let met first talk about an example of SE adaptation framework to PSE</li>
+						</ul>
+					</aside>
+				</section>
+
+				<section>
+					<h1>From SE to PSE: pPercepNet $\texttt{[Gir. 21]}$</h1>
+					<div class="multiCol">
+						<div class="col">
+							<ul>
+								<li>Own speaker embedder, or existing one (ECAPA-TDNN)</li>
+								<li>Embedding before reccurent layers</li>
+							</ul>
+						</div>
+						<div class="col">
+							<figure>
+								<img src="figures/images/PSE/slide3.png"  style="margin-right:0em;">
+							</figure>
+						</div>
+					</div>
+					<div class="references" style="margin-top:1em;">
+						<ul>
+							<li>R. Giri et al. (2021). <em>Personalized percepnet:
+								 Real-time, low-complexity target voice separation and enhancement</em>, INTERSPEECH.</li>
+						</ul>
+					</div>
+					<aside class="notes">
+						<ul>
+							<li>In this example they either take there own speaker embedder or existing one</li>
+							<li>One part that make sense is that the embedding is concatenated before the recurrent layers</li>
+						</ul>
+					</aside>
+				</section>
+				<section>
+					<h1>From "Nothing" to PSE</h1>
+					<h2>Dual Stage Models</h2>
+					<ul>
+						<li>Dual stage models: top 5 of Deep noise suppression (DNS) challenge 5</li>
+						<li>Example for TEA-PSE3:
+						<br>$\quad\rightarrow$ stage 1: coarse estimation on magnitude
+						<br>$\quad\rightarrow$ stage 2: finer estimation with complex magnitudes</li>
+					</ul>
+					<div class="remarque">Real time but heavy</div>
+					<h2>Compact PSE</h2>
+					<ul>
+						<li>Based on knowledge distillation, model compression etc.</li>
+					</ul>
+					<div class="remarque"> Real time, light but not dual stage</div>
+					<div class="affirmation">Proposed method: adapt a lightweight dual stage SE algorithm for PSE ?</div>
+					<aside class="notes">
+						<ul>
+							<li>There is a trade off between heavy/light models and dual stage or not</li>
+							<li>dual stage strategy can be interesting due to its two explainable step</li>
+							<li>Our goal is to adapt a lightweight dual stage SE algorithm</li>
+						</ul>
+					</aside>
+				</section>
+				<section>
+					<h1>DeepFilterNet2 $\texttt{[Sch. 22]}$</h1>
+					<ul>
+						<li>SOTA results in SE</li>
+						<li>Only <b>2.31M</b> of parameters and <b>0.4G of MAC</b></li>
+						<li>Dual stage framework for $X(k,f) = S(k,f)H(k,f) + N(k,f)$</li>
+						<img src="figures/images/PSE/slide4.png">
+					<li>1: Coarse estimation using Equivalent Rectangular Bandwidth (ERB) features</li>
+					<li>2: Finer estimation using complex features and deep filtering</li>
+					<li>$\mathcal{L} = \lambda_{\text{spec}} \mathcal{L}_{\text{spec}} + \lambda_{\text{MR}} \mathcal{L}_{\text{MR}}$
+						<br>$\quad\rightarrow \mathcal{L}_{\text{spec}} \triangleq  \sum_{k,f} | |Y|^c-|S|^c|^2 + | |Y|^ce^{i\phi_Y}-|S|^c e^{i\phi_S}|^2: \\$ loss on spectrogram with $c=0.3$
+						<br> $\quad\rightarrow \mathcal{L}_{\text{MR}} \triangleq  \sum_{k,f,i} | |Y^\prime_i|^c-|S^\prime_i|^c|^2  + | |Y^\prime_i|^ce^{i\phi{Y^\prime_i}}-|S^\prime_i|^c e^{i\phi S^\prime_i}|^2: \\$ multiple resolution loss 
+						$(Y \rightarrow y_t \rightarrow STFT_i(y_t) \triangleq Y^\prime_i $) 
+
+					</li>
+					</ul>
+					<div class="references" style="margin-top:0em;">
+						<ul>
+							<li>H. Schröter et al. (2022). <em>Deepfilternet2: Towards real-time speech enhancement on embedded devices for full-band audio</em>, IWAENC.</li>
+						</ul>
+					</div>
+					<aside class="notes">
+						<ul>
+							<li>ERB used in psychoacoustics for approximation to bandwidth filters of human hearing</li>
+						</ul>
+					</aside>
+				</section>
+				<section>
+					<h1>Proposed Personalized DeepFilterNet2</h1>
+					<img src="figures/images/PSE/slide5.png">
+					<ul>
+						<li>pDeepFilterNet2: Unified Encoder</li>
+						<li>pDeepFilterNet2$_{\text{both}}$: Dual Encoder and E on CF and ERB</li>
+						<li>pDeepFilterNet2$_{\text{ERB}}$: Dual Encoder and E on ERB</li>
+						<li>pDeepFilterNet2$_{\text{DF}}$: Dual Encoder and E on CF</li>
+						<li>A new loss is added: $\mathcal{L}_{\text{OS}}=\sum_{k,f}\left|h(|Y(k,f)|^c - |S(k,f)|^c)\right|^2$
+							where $h(x) = x\mathbf{1}_{\mathbb{R}^+}(x)$
+						</li>
+					</ul>
+					<aside class="notes">
+						<ul>
+							<li>Either concatenation in the Complex and ERB encoders</li>
+							<li>or in a unified way</li>
+						</ul>
+					</aside>
+				</section>
+				<section>
+					<h1>Adressed limitations</h1>
+					<ul>
+						<li>At inference, require to compute heavy ECAPA-TDNN</li>
+						<li>Mixture might be  different from enrollment</li>
+						<li>In $\texttt{[Del. 20]}$ it was done using spatial cues as IPD but requires multi-channel signal</li>
+						<li>In $\texttt{[Ge 21]}$ iterative approaches that increase complexity and latency</li>
+						<div class="multiCol">
+							<div class="col">
+								<img src="figures/images/PSE/speakerbeam.png">
+							</div>
+							<div class="col">
+								<img src="figures/images/PSE/DPRRN-Spe.png">
+							</div>
+						</div>
+					</ul>
+					<div class="references" style="margin-top:0em;">
+						<ul>
+							<li>M. Delcroix et al. (2020). <em>Improving speaker discrimination of target speech extraction with time-domain speakerbeam</em>, INTERSPEECH.</li>
+							<li>M. Ge et al. (2020). <em>Multi-stage speaker extraction with utterance and frame-level reference signals</em>, ICASSP.</li>
+						</ul>
+					</div>
+				</section>
+				<section>
+					<h1>Our goals</h1>
+					<ul>
+					<li>project the mixture in <b>similar space</b> as ref. embedding</li>
+					<li>Perform <b>on the fly refinement</b></li>
+					<li>Keep <b>minimal complexity</b></li>
+					</ul>
+				</section>
+				<section>
+					<h1>Proposed System</h1>
+					<img src="figures/images/PSE/first.png" width="70%">
+				</section>
+								<section>
+					<h1>Proposed System</h1>
+					<img src="figures/images/PSE/second.png" width="70%">
+				</section>
+								<section>
+					<h1>Proposed System</h1>
+					<img src="figures/images/PSE/third.png" width="95%">
+				</section>
+				<section>
+					<h1>Proposed System</h1>
+					<img src="figures/images/PSE/third-2.png" width="95%">
+				</section>
+				<section>
+					<h1>Tiny Encoder</h1>
+					<div class="multiCol">
+						<div class="col">
+							<ul>
+								<li>Inspired by ECAPA-TDNN and ECAPA-TDNNLite</li>
+								<li>Differences with ECAPA-TDNNLite:
+									<ol>
+										<li>Input features: MFCC + $\Delta + \Delta^2$</li>
+										<li>Statistical pooling instead of Attentive pooling</li>
+										<li>15Ok vs. 318k params</li>
+									</ol>
+								</li>
+							</ul>
+						</div>
+						<div class="col">
+						<img src="figures/images/PSE/tiny_model-arch.png">
+						</div>
+					</div>
+				</section>
+				<section>
+					<h1>Contrastive KD training</h1>
+					<div class="multiCol">
+						<div class="col">
+							<ul>
+								<li>Inspired by CLAP $\texttt{[Eli. 23]}$</li>
+								<li>Contrastive loss to match with ECAPA-TDNN embeddings</li>
+								<li>Mean pooling along temporal axis for $M_{i,t^\prime}$</li>
+								<li>Frozen ECAPA-TDNN | Trained Tiny Encoder</li>
+							</ul>
+						</div>
+						<div class="col">
+							<img src="figures/images/PSE/KD-CLAP.png">
+						</div>
+					</div>
+					<div class="references" style="margin-top:0em;">
+						<ul>
+							<li>B. Elizalde et al. (2023). <em>Clap learning audio concepts from natural language supervision</em>, ICASSP.</li>
+						</ul>
+					</div>
+				</section>
+				<section>
+					<h1>Similarity computation on the fly</h1>
+
+							<img src="figures/images/PSE/on_fly_computation.png">
+							<ul>
+								<li>$T^\prime$: temporal support for mixture’s embedding generation</li>
+								<li>$\alpha$ - scaling to fix similarity span</li>
+								<li>obtained similarity concatenated with the speaker embedding</li>
+							</ul>
+
+				</section>
+				<section>
+					<h1>Experimental setup - SV settings</h1>
+					<h2>Hyperparameters</h2>
+					<ul>
+						<li>speaker embedding dim=192</li>
+						<li>$T^\prime=1s$ with $50 \%$ overlap</li>
+					</ul>
+					<h2>SV dataset</h2>
+					<ul>
+						<li>VoxCeleb2 for training with $2s$ excerpts</li>
+						<li>VoxCeleb1-O for test</li>
+					</ul>
+					<h2>Metrics</h2>
+					<ul>
+						<li>EER (<b>The lower, the better</b>)</li>
+						<li>MinDCF ($P_{\text{target}}=10^{-2}$ and CFA=CMiss=1) (<b>The lower, the better</b>)</li>
+					</ul>
+				</section>
+				<section>
+					<h1>PSE settings</h1>
+					<h2>PSE dataset</h2>
+					<ul>
+						<li>Librivox for target voice</li>
+						<li>Librivox and Mozilla Common Voice for interf. speech</li>
+						<li>Audioset, Freesound for noise</li>
+						<li> On-the-fly Mixing $SIR \in [-5,25]dB; SNR \in [-5,35]dB$</li>
+						<li>Test set: DNS5 Blind test set (real data)</li>
+						<li>Metrics: PDNSMOS (<b>The higher, the better</b>) </li>
+					</ul>
+				</section>
+				<section>
+					<h1>SV results</h1>
+					<div class="multiCol">
+						<div class="col">
+							<ul>
+								<li>Great complexity reduction while acceptable results</li>
+								<li>Great knowledge distillation</li>
+								<li><b>Slight shift</b> explaining the necessity of the scaling </li>
+							</ul>
+						</div>
+						<div class="col">
+							<img src="figures/images/PSE/embedding_results.png">
+							<img src="figures/images/PSE/tsne_Lite-emb.png">
+						</div>
+					</div>
+				</section>
+				<section>
+					<h1>PSE results</h1>
+					<img src="figures/images/PSE/result1-1.png">
+				</section>
+				<section>
+					<h1>PSE results</h1>
+					<img src="figures/images/PSE/results1-2.png">
+				</section>
+				<section>
+					<h1>PSE results</h1>
+					<img src="figures/images/PSE/results1-3.png">
+				</section>
+				<section>
+					<h1>PSE results</h1>
+					<img src="figures/images/PSE/results1-4.png">
+				</section>
+				<section>
+					<h1>Takeaways</h1>
+					<ul>
+						<li><span>Project the input mixture in <b>similar space</b> as reference embedding</span></li>
+						<li><span>Perform <b>on the fly refinement</b></span></li>
+						<li><span>Keep <b>minimal complexity</b></span></li>
+						<li><span><b>Improved</b> performances and tunable scaling parameter</span></li>
+					</ul>
+					<h2>Future Works</h2>
+					<ul>
+					<li>Improving the <b>scaling</b> methodology</li>
+					<li>Study the <b>impact</b> of the temporal support $T^\prime$</li>
+					<li>Apply contrastive KD to <b>other</b> speaker embeddings (x-vector, WavLM, wav2vec, …)</li>
+				</ul>
+
+				<div class="affirmation">
+					Samples available at <a href="https://pdeepfilternet2.github.io/">https://pdeepfilternet2.github.io/</a>
+				</div>
+				</section>
+</div>
+
+
+
+<div class='footer'>
+	<img src="css/theme/img/logoAI4I.jpeg" alt="Logo"/>
+	<div id="middlebox">Overview of Knowledge Distillation</div>
+</div>
+			</div>
+
+		</div>
+
+		<script src="js/reveal.js"></script>
+
+		<script>
+			// More info about config & dependencies:
+			// - https://github.com/hakimel/reveal.js#configuration
+			// - https://github.com/hakimel/reveal.js#dependencies
+			Reveal.initialize({
+				controls: false,
+				progress: true,
+				history: true,
+				center: false,
+				slideNumber: true,
+				minScale: 0.1,
+				maxScale: 5,
+				transition: 'none', //
+
+				dependencies: [
+					{ src: 'plugin/markdown/marked.js' },
+					{ src: 'plugin/markdown/markdown.js' },
+					{ src: 'plugin/notes/notes.js', async: true },
+					{ src: 'plugin/math-katex/math-katex.js', async: true },
+					{ src: 'plugin/reveald3/reveald3.js' },
+					{ src: 'plugin/highlight/highlight.js', async: true }
+				]
+			});
+		</script>
+
+	</body>
+
+</html>
